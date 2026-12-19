@@ -4,6 +4,17 @@ First non-Chaoxing smoke test of `scoped-browser-assistant` (`0.5.0-alpha.2`) on
 
 ## Targets
 
+### HuijiWiki — Dark Souls Chinese Wiki (user-confirmed target)
+
+- `https://darksouls.huijiwiki.com/wiki/首页`
+- Opened in the managed Edge profile; title `黑暗之魂中文维基 - 灰机wiki`. (Plain Node `fetch` returned 403 for this host, but the browser loaded it normally.)
+- Home read: 625 chars, 1 page; includes a site-side “推荐加载失败 / 加载最近评论时发生了一个错误” message.
+- `scoped_browser_act click` on the same-origin link `人物` navigated to `/wiki/人物`.
+- Article read: 1734 chars, 1 page — all three game sections and NPC names were readable. Footer/site chrome adds some noise (QQ groups, site support links).
+- `scoped_browser_act scroll` down 700: `scroll_top=700`, `scroll_height=6717`, `client_height=1080`, `at_top:false`.
+- `scoped_browser_look`: full viewport 1912×1080 PNG after scroll (non-blank; left sidebar/chat and right background art are visible).
+- `scoped_browser_capture`: new task with `crop {x:260,y:60,width:1260,height:780}`, `step:700`; 10 sections, `complete:true`, every `attempts:1`, 10 distinct hashes, 0 blank/duplicate flags, last scroll top 5637 `at_bottom:true`. All screenshots 1260×780 and non-blank. The capture starts from the top and runs to the bottom end-to-end.
+
 ### BWiki — Dark Souls Remastered Wiki
 
 - `https://wiki.biligame.com/darksoulsremastered/首页`
@@ -51,5 +62,5 @@ Regression coverage: the existing real-Edge integration suite now injects a brok
 
 ## Not yet covered in real sites
 
-- `zh.wikipedia.org` (and other Wikipedia/Wikimedia hosts) timed out from this network; the accessible BWiki Dark Souls wiki was used instead. If the user meant a different wiki page, this record does not cover it.
+- `zh.wikipedia.org` (and other Wikipedia/Wikimedia hosts) timed out from this network. The accessible BWiki Dark Souls wiki was used first as a fallback; after the user clarified, the intended HuijiWiki target above was tested successfully.
 - Real-site same-origin iframe, tab-level grants, attach mode, Chrome/macOS/Linux, login/SSO, CAPTCHA, PDFs, closed shadow DOM, cross-origin iframes, and download/upload flows.
