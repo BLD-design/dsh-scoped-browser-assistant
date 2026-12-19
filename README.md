@@ -2,9 +2,9 @@
 
 给 DeepSeek Harness（DSH）使用的受控浏览器插件。它把浏览器操作拆成七个模型工具：请求/查看范围、列出已授权标签页、打开网页、分页读取纯文本或题目结构、截取授权标签的视觉画面、后台连续滚动分段截图、以及在授权页面里做受控交互。所有危险边界在插件里执行，不依赖模型“自觉遵守”。
 
-> **状态：实验性 alpha 预发布（`0.5.0-alpha.1`）。** 尚未经过独立安全审计，**不是浏览器沙箱，也不保证识别所有高风险控件**。不要用它处理支付、密码/凭据、考试提交或其他高风险流程。请先阅读[已知限制](#已知限制)与 [SECURITY.md](SECURITY.md)。
+> **状态：实验性 alpha 预发布（`0.5.0-alpha.2`）。** 尚未经过独立安全审计，**不是浏览器沙箱，也不保证识别所有高风险控件**。不要用它处理支付、密码/凭据、考试提交或其他高风险流程。请先阅读[已知限制](#已知限制)与 [SECURITY.md](SECURITY.md)。
 >
-> 当前版本 `dsh-scoped-browser-assistant@0.5.0-alpha.1`，在 DSH `0.3.0-rc.4`（Windows + Edge 159）的桌面 profile 中开发并验证。Host-only，无第三方运行时依赖，不需要构建客户端界面。英文摘要见 [README.en.md](README.en.md)。
+> 当前版本 `dsh-scoped-browser-assistant@0.5.0-alpha.2`，在 DSH `0.3.0-rc.4`（Windows + Edge 159）的桌面 profile 中开发并验证。Host-only，无第三方运行时依赖，不需要构建客户端界面。英文摘要见 [README.en.md](README.en.md)。
 >
 > 仓库：<https://github.com/BLD-design/dsh-scoped-browser-assistant> · 问题与建议：<https://github.com/BLD-design/dsh-scoped-browser-assistant/issues> · 安全问题请走私密渠道，见 [SECURITY.md](SECURITY.md)。
 
@@ -151,6 +151,7 @@ DSH 的通用电脑控制很有价值，但它给模型的是一块很宽的界�
 - `crop:{x,y,width,height}` 只截当前可见视口内的一个矩形，坐标相对**当前视口左上角**（CSS 像素，不是文档绝对坐标），例如只截 `x:80,y:180,width:1300,height:830` 的题目正文区即可去掉右侧讨论栏和大块空白。区域必须至少 16×16、完整落在当前视口内，否则返回 `CROP_OUT_OF_BOUNDS`；`crop` 不能与 `full_page:true` 同时使用。先 `scroll` 定位，再裁剪。`scale`（1–3）可放大裁剪图的小字；返回 `width`/`height` 是最终 PNG 像素尺寸。
 - 0.4.0 修复：`crop`/`scale` 改为先无 clip 截完整视口，再由插件本地解码 PNG、按像素裁剪并最近邻放大（`src/png-crop.js`）。原因：CDP `captureBeyondViewport+clip` 在滚动页或超时场景可能返回空白/旧帧，并把 `innerWidth/innerHeight` 留在裁剪尺寸，导致后续裁剪 `CROP_OUT_OF_BOUNDS`。`full_page` 仍使用 CDP 整页截图路径。集成测试含“先滚动、再裁剪、必须非空及尺寸正确”的回归断言；`look` 仍可能首次超时，重试一次通常即可。
 - 0.4.1：`click` 兼容超星“自测”Vue 页面的 `.option.circle` 单选（识别为 radio）和 `.sheet.sheet-default` 数字题号导航（识别为 tab）。这类页面一屏一题、不滚动，`scoped_browser_capture` 的批量滚动截图不适用，仍需逐题 `look` + 选项点击。0.5.0-alpha.1 起这两个兼容选择器**只在 `*.chaoxing.com` 页面生效**，普通网站不能通过伪装 class 名获得安全的 choice/tab 语义。
+- 0.5.0-alpha.2（首次非超星真实站点冒烟测试）：`captureState` 只等待当前视口内、有非零尺寸的可见图片；0 尺寸占位图、已损坏图（`complete` 但 `naturalWidth===0`）和视口外懒加载图片不再让批量截图永久停在 `CAPTURE_NOT_READY`。`scrollPage` 改用 `scrollTo({behavior:'instant'})`，修复 `scroll-behavior:smooth` 页面同步读回 `scroll_top=0` 的问题。冒烟对象、结果与限制见 [docs/SMOKE_TEST_2026-12-19.md](docs/SMOKE_TEST_2026-12-19.md)。
 - `deliver:"file"` 要求同时提供绝对 `save_path`（`.png` 结尾）：PNG 只写入该文件并返回 `image_path`，**不创建 DSH 图片附件、不把图像放进主会话上下文**。主模型可以把 `image_path` 交给子智能体，由子智能体用 `read_image` 读图并回传整理后的文字，从而节省主会话的视觉 token。子智能体只读图，不继承浏览器授权，不能借此读取其他标签或操作页面。`deliver:"model"`（默认）仍把图片作为 DSH 附件交给当前模型；若同时给 `save_path`，则另存一份文件。
 - **写路径允许列表（0.5.0-alpha.1）**：`save_path` 与 `capture` 的 `output_dir` 必须位于 `allowedWriteRoots` 允许的目录内。未配置时默认允许**当前 DSH 会话工作目录**（`sessions.get(agentId)` → `workingDirectory.get(session)`）、部署默认目录、插件进程 `cwd` 与插件 `stateDir`。路径先做词法解析，再对最近已存在祖先做 `realpath`；不在允许目录（含被符号链接重定向到外部）或磁盘根目录会返回 `WRITE_PATH_FORBIDDEN` / `INVALID_ARGUMENT`，且在写入前拒绝。详细配置见下方「配置项」。
 - 文件模式不会自动清理写入的 PNG；请把 `save_path` 设为本次任务的临时/工作路径，用完自行删除。裁剪只减少无关像素，不会去掉裁剪区内仍可见的敏感内容；同样只应截取已授权且愿意分享的页面。
@@ -166,7 +167,7 @@ DSH 的通用电脑控制很有价值，但它给模型的是一块很宽的界�
 
 - 目标：把上次“每张图都要一轮 `scroll` + 一轮 `look`”的主模型往返压成一次调用。`scoped_browser_capture({output_dir, crop, step, max_sections, ...})` 在插件侧循环执行滚动、等待、裁剪、写 PNG 和更新 `manifest.json`；主模型只拿到紧凑清单 `files:[{index,file_path,scroll_top,...}]` 及 `manifest_path`。图片本身不进主模型上下文，路径可直接交给子智能体 `read_image`。
 - `output_dir` 必须是 `allowedWriteRoots` 内的绝对路径、新任务时须为空目录；新任务从页面顶部开始，每段后立即持久化 manifest。到页面底部时 `complete:true`；达到 `max_sections` 仍在中间时 `complete:false` 并给 `next_scroll_top`，可继续调用 `resume:true`（只需 `output_dir` 和可选 `max_sections`）从该位置续拍；已完成的段不会重拍。`resume:true` 要求当前页面 URL（去查询串）与清单一致，并校验既有 PNG 大小；不会跨页拼接。越界路径会在创建目录/写文件前返回 `WRITE_PATH_FORBIDDEN`。
-- 等待就绪：每段截图前轮询所有可访问同源文档（含 iframe）的 `document.readyState`、图片 `complete/naturalWidth`、字体状态与滚动位置/高度/总图片数，要求连续 `settle_ms`（默认 250ms）保持稳定才截图；`ready_timeout_ms` 默认 15s。若未就绪会返回 `CAPTURE_NOT_READY`，已有进度保留。
+- 等待就绪：每段截图前轮询所有可访问同源文档（含 iframe）的 `document.readyState`、**与当前视口相交的可见图片**的 `complete/naturalWidth`、字体状态与滚动位置/高度，要求连续 `settle_ms`（默认 250ms）保持稳定才截图；`ready_timeout_ms` 默认 15s。零尺寸占位图、已损坏图片（`complete` 但 `naturalWidth===0`，计入 `images_broken`）和视口外懒加载图片不阻塞。若未就绪会返回 `CAPTURE_NOT_READY`，已有进度保留。
 - 稳定性与前台：每次调用开始时会把当前托管标签提到前台一次（`Page.bringToFront`），避免浏览器最小化/后台节流导致 `Page.captureScreenshot` 连续超时；这是本地窗口管理动作，不点击页面。每段截图前等待就绪（见上）。超时后的恢复会丢弃第一次恢复截图，短暂等待后接受下一张非空白且不是已接受章节旧哈希的截图；不要求哈希完全相同，因为光标闪烁/动画可能改变少量像素。明显的空白帧（按像素面积估算 PNG 过小）会重试；多次重试仍为空白时接受并标 `blank:true`（可能是页面底部本身的空白区域，不应交给 OCR/子智能体）。若重试后仍与已接受章节的 PNG 相同，默认视为重复画面接受并标 `duplicate_of`（测试中的重复占位文本可能出现），但超时后的重复旧帧会继续重试。最终仍失败则返回 `CAPTURE_UNSTABLE`，`details` 带 `manifest_path`、`total_sections`、`next_scroll_top`、`captured_now`，重新打开同一页后 `resume:true` 即可接着拍。其他 `CAPTURE_*` 错误（滚动不动、截图期间滚动位置变化、页面跳走等）同样保留进度。返回的 `files` 中也带 `blank` / `duplicate_of` 标记，便于调用方跳过无效图。
 - 推荐参数：`crop` 只拍题目正文区（相对视口左上角的 CSS 像素）；`step` 略小于 `crop.height`（例如 crop 高 900、step 780）以保留重叠；`scale` 1–3 放大难读小字。该工具不翻页、不点击任何页面控件；重复题去重仍需调用方按子智能体返回的题号自行完成。
 
@@ -224,6 +225,8 @@ npm run test:integration
 ```
 
 集成测试（21 项）自启无头 Edge/Chrome（`headless:true`）和本地夹具来源：验证 Unicode/分页/结构化提取、**同源嵌套 iframe 的文本/题目/点击/输入与跨域 iframe 隔离**、**真实 PNG 截图与视口相对裁剪/放大/越界拒绝**、**单次 choose_batch 的整批预校验、按题号升序点击、五项题组与失败不产生部分点击**、**scoped_browser_capture 的 manifest 写入、图片/尺寸/哈希校验、max_sections 分页、resume 续拍、空目录/缺失清单校验，以及模拟超时后拒绝旧帧并连续两帧确认后重试成功**、**输出路径允许列表对 save_path/output_dir 的越界拒绝**、安全点击/输入/滚动、越界打开/链接/重定向/弹窗、域名与绑定来源的标签授权撤销、标签授权下的跨来源打开/链接/重定向拒绝、一次性人工确认的拒绝/取消/不可用/允许且不缓存、支付/密码/考试提交/凭证字段和上下文硬拦截、`<input type=file>` 点击硬拦截等。本机验证时，测试进程须有权限启动带调试端口的真实浏览器（普通桌面终端/DSH Host 进程）；受限沙箱终端可能无法得到可响应的渲染进程。审批 UI 的最终人工点击体验需在实际 DSH 界面中由用户验证；自动化套件用可注入的确认回调覆盖了四种结果分支。视觉工具到 DSH 附件/模型输入的实际链路在已安装插件中用真实超星页面验证过（截图进入模型上下文并正确显示题干）；`deliver:"file"` 给子智能体读图的链路另在真实页面裁剪截图上验证。
+
+真实第三方站点冒烟记录（非超星：BWiki 黑暗之魂重制版 WIKI、GitHub `BLD-design/hr-trust-guard`、Python 官方教程、MDN）见 [docs/SMOKE_TEST_2026-12-19.md](docs/SMOKE_TEST_2026-12-19.md)。同源 iframe、标签级授权、attach 模式与其他浏览器/系统仍未在真实第三方站点覆盖。
 
 ## 文件结构
 

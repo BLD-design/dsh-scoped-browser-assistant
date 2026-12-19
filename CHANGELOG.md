@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. This project follows a pragmatic [Semantic Versioning](https://semver.org/) style; pre-release versions carry an explicit `-alpha.N` suffix.
 
+## 0.5.0-alpha.2 — 2026-12-19
+
+First non-Chaoxing real-site smoke test; two long-page reliability fixes.
+
+### Fixed
+
+- `scoped_browser_capture` readiness no longer waits for offscreen lazy images or zero-size/broken image placeholders. It counts only images that intersect the current viewport with non-zero size; images that are `complete` with `naturalWidth === 0` are reported separately as `images_broken` and do not block. This fixes `CAPTURE_NOT_READY` on the BWiki Dark Souls article.
+- `scoped_browser_act action:"scroll"` and capture scrolling now issue an instant scroll (`scrollTo({behavior:"instant"})`) instead of assigning `scrollTop`, which only started a CSS smooth-scroll animation on MDN and reported `scroll_top:0`.
+
+### Added
+
+- Real-site smoke-test record: [docs/SMOKE_TEST_2026-12-19.md](docs/SMOKE_TEST_2026-12-19.md), covering BWiki Dark Souls wiki, GitHub `BLD-design/hr-trust-guard`, Python docs and MDN.
+- Regression coverage: the integration capture test injects a broken zero-size image before capture; the scroll test enables `scroll-behavior:smooth`.
+
 ## 0.5.0-alpha.1 — 2026-12-19
 
 Open-source preparation release.

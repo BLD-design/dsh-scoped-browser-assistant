@@ -1,0 +1,55 @@
+# Real-site smoke test — 2026-12-19
+
+First non-Chaoxing smoke test of `scoped-browser-assistant` (`0.5.0-alpha.2`) on Windows 11, DSH `0.3.0-rc.4`, managed Edge 159. All pages were public and read-only; no login, payment, or form submission (except Python docs' ordinary GET search).
+
+## Targets
+
+### BWiki — Dark Souls Remastered Wiki
+
+- `https://wiki.biligame.com/darksoulsremastered/首页`
+- `scoped_browser_read(mode:"text")`: 913 cleaned chars, 1 page; includes article text but also some global navigation items.
+- `scoped_browser_act click` on same-origin link `鸟巢兑换物品一览` navigated successfully.
+- Article read: 673 chars, 1 page.
+- `scoped_browser_act scroll` down 700: `scroll_top=700`, `scroll_height=1983`, `client_height=1080`.
+- `scoped_browser_look`: full viewport 1912×1080 PNG; `crop {x:360,y:120,width:1150,height:500}` + `scale:1.5` returned 1725×750.
+- `scoped_browser_capture` first failed with `CAPTURE_NOT_READY`: `images_total=20`, `images_incomplete=1`, `ready_state=complete`. The incomplete image was a zero-size broken placeholder whose `src` resolved to the page URL (`complete=true`, `naturalWidth=0`). See fix below.
+- After the fix, `resume:true` captured 3 sections (`1150×630`, scroll tops `0`, `600`, `853`), `complete:true`, every section `attempts:1`, distinct hashes and non-blank PNGs.
+
+### GitHub — `BLD-design/hr-trust-guard`
+
+- `https://github.com/BLD-design/hr-trust-guard` (with the user's STEAM++ GitHub accelerator active for the managed browser).
+- Opened successfully in the managed Edge profile.
+- `scoped_browser_read(mode:"text")`: 6542 chars across 2 pages; page 2 read successfully (`has_more:false`). README body and repository metadata were readable; GitHub's own navigation chrome adds some noise at the start.
+- No repository links were clicked.
+
+### Python docs — Tutorial
+
+- `https://docs.python.org/3/tutorial/introduction.html`
+- `scoped_browser_read`: 16367 chars, 5 pages; page 1 and page 5 read; code blocks and prose present.
+- Real typing: `scoped_browser_act type` into visible searchbox `Quick search` with `mutable sequence` → `applied:true`, `length:16`, no Enter.
+- Real safe navigation: `click` on the top GET-search `Go` button → `/3/search.html`; extracted results (619 chars) included relevant sections.
+
+### MDN — JavaScript `Array`
+
+- `https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array`
+- `scoped_browser_read`: 27463 chars, 7 pages; page 1 and page 7 read.
+- `scoped_browser_read(mode:"questions")` on an article returned `0` items, as expected.
+- Observed limitation: at the top of the article the extracted text (and `document.body.innerText`) contained narrative but none of the interactive code examples; `iframe` count was 0. They may be lazily loaded or rendered outside the ordinary DOM. Screenshot fallback was not separately validated for that section.
+- `scoped_browser_act scroll` initially did nothing (`moved_by:0`, `scroll_top:0`) because MDN sets `html { scroll-behavior: smooth }` and the old code read `scrollTop` immediately after assignment. After the fix below: `scroll_down 800` returned `moved_by:800`, `scroll_top:1600`; `scroll top` returned `scroll_top:0`.
+
+### Tabs
+
+- Four tabs across four authorized origins were listed by `scoped_browser_tabs`.
+- `scoped_browser_act switch_tab` to the GitHub tab succeeded and reported it as current.
+
+## Findings fixed during the smoke test
+
+1. **Capture blocked by zero-size/broken images.** `captureState` counted all `<img>` elements, including offscreen lazy images and zero-size broken placeholders. `waitForReady` now counts only images that intersect the current document viewport and have non-zero size; broken images (`complete` but `naturalWidth === 0`) are reported separately as `images_broken` and do not block. Runtime version bumped to 10.
+2. **Smooth-scroll pages ignored scroll commands.** `scrollPage` used immediate `scrollTop =` assignment, which only starts a CSS smooth animation; the synchronous return saw the old position and `capture` could report a false `CAPTURE_SCROLL_STALLED`. It now uses `scrollTo({ top, behavior: 'instant' })` with a fallback to assignment.
+
+Regression coverage: the existing real-Edge integration suite now injects a broken image before capture and enables `scroll-behavior:smooth` before the scroll test.
+
+## Not yet covered in real sites
+
+- `zh.wikipedia.org` (and other Wikipedia/Wikimedia hosts) timed out from this network; the accessible BWiki Dark Souls wiki was used instead. If the user meant a different wiki page, this record does not cover it.
+- Real-site same-origin iframe, tab-level grants, attach mode, Chrome/macOS/Linux, login/SSO, CAPTCHA, PDFs, closed shadow DOM, cross-origin iframes, and download/upload flows.

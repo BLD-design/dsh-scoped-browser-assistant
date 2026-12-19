@@ -1,6 +1,6 @@
 {
   "name": "dsh-scoped-browser-assistant",
-  "version": "0.5.0-alpha.1",
+  "version": "0.5.0-alpha.2",
   "description": "Experimental scoped browser reading and guarded interaction plugin for DeepSeek Harness",
   "license": "MIT",
   "author": "Scoped Browser Assistant contributors",
@@ -28,6 +28,7 @@
     "cordis.patch.yml",
     "README.md",
     "README.en.md",
+    "docs",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
     "SECURITY.md",

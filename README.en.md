@@ -2,7 +2,7 @@
 
 [中文说明（完整）](README.md)
 
-> **Status: experimental alpha pre-release (`0.5.0-alpha.1`).** Not independently security-audited. This is a set of heuristic guardrails for DeepSeek Harness, not a browser sandbox and not a guarantee that every high-impact control is recognized. Do not use it to handle payments, passwords/credentials, exam submissions, or other high-stakes flows.
+> **Status: experimental alpha pre-release (`0.5.0-alpha.2`).** Not independently security-audited. This is a set of heuristic guardrails for DeepSeek Harness, not a browser sandbox and not a guarantee that every high-impact control is recognized. Do not use it to handle payments, passwords/credentials, exam submissions, or other high-stakes flows.
 
 A host-only plugin for DeepSeek Harness that lets a model read only user-authorized pages and perform bounded browser interactions.
 
@@ -74,6 +74,7 @@ The integration suite needs a normal desktop/DSH host process that may launch a 
 - DOM heuristics may block benign pages (fail-closed) or miss disguised controls; they are not a formal security boundary.
 - Quiz-answer correctness is not guaranteed; the plugin is not a solver. Site-specific Vue quiz selectors are enabled only on `*.chaoxing.com`.
 - Multiple test attempts showed variable answer accuracy. Treat it as assistive tooling, not an exam aid or reliable answer key.
+- First non-Chaoxing smoke test (2026-12-19) covered BWiki Dark Souls wiki, GitHub `BLD-design/hr-trust-guard`, Python docs and MDN; results and remaining gaps: [docs/SMOKE_TEST_2026-12-19.md](docs/SMOKE_TEST_2026-12-19.md).
 
 ## License
 

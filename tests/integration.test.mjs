@@ -283,6 +283,13 @@ test('headless managed Edge: reading, Unicode, pagination, interactions and safe
       const opened = await controller.open(AGENT, { url: `${servers.aOrigin}/` }, callContext())
       const captureTabId = opened.tab.tab_id
       await waitUntil(async () => (await controller.read(AGENT, { mode: 'text', page_size: 12000 }, callContext())).text.includes('守界浏览器测试页'))
+      // A zero-size/broken image (or an offscreen lazy image) must not block
+      // capture readiness forever; this mirrors real wiki pages with tracking
+      // pixels and invalid image placeholders.
+      const probeAttachment = await controller.manager.attach(captureTabId)
+      await controller.manager.send('Runtime.evaluate', {
+        expression: `(() => { const image = document.createElement('img'); image.id = 'capture-broken-probe'; image.src = 'data:image/png;base64,AAAA'; document.body.appendChild(image); return true })()`,
+      }, probeAttachment.sessionId)
       const outputDir = path.join(tempRoot, 'capture-sections')
       const first = await controller.captureSections(AGENT, {
         output_dir: outputDir,
@@ -437,6 +444,13 @@ test('headless managed Edge: reading, Unicode, pagination, interactions and safe
       assert.equal(text.text.includes('你好世界'), false)
       assert.equal(text.text.includes('SECRET_INPUT_VALUE'), false)
 
+      // Some documentation sites set html { scroll-behavior: smooth }. The
+      // action must still report the requested position synchronously so
+      // that batch capture can advance without a spurious scroll-stalled error.
+      const scrollAttachment = await controller.manager.attach(mainTabId)
+      await controller.manager.send('Runtime.evaluate', {
+        expression: `document.documentElement.style.scrollBehavior = 'smooth'; true`,
+      }, scrollAttachment.sessionId)
       const down = await controller.act(AGENT, { action: 'scroll', direction: 'down', amount: 500 }, callContext())
       assert.equal(down.ok, true)
       assert.ok(down.scroll_top > 0)
@@ -448,6 +462,9 @@ test('headless managed Edge: reading, Unicode, pagination, interactions and safe
       const top = await controller.act(AGENT, { action: 'scroll', direction: 'top' }, callContext())
       assert.equal(top.at_top, true)
       assert.equal(top.scroll_top, 0)
+      await controller.manager.send('Runtime.evaluate', {
+        expression: `document.documentElement.style.scrollBehavior = ''; true`,
+      }, scrollAttachment.sessionId)
       assert.equal(approvals.length, approvalCount)
     })
 

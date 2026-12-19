@@ -2,7 +2,7 @@
 
 ## Status
 
-This plugin is **experimental pre-release software** (currently `0.5.0-alpha.1`). It has not received an independent security audit. Do not treat it as a browser sandbox or as a guarantee that a payment, login, exam, or other high-impact flow cannot be triggered.
+This plugin is **experimental pre-release software** (currently `0.5.0-alpha.2`). It has not received an independent security audit. Do not treat it as a browser sandbox or as a guarantee that a payment, login, exam, or other high-impact flow cannot be triggered.
 
 The security model and known limitations are documented in [README.md](README.md#安全设计) (Chinese) and summarized in [README.en.md](README.en.md). Read them before deploying the plugin.
 

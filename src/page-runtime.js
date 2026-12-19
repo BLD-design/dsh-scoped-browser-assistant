@@ -5,7 +5,7 @@
  */
 export function installPageRuntime() {
   const KEY = '__dsh_scoped_browser_assistant_v1'
-  if (globalThis[KEY] && globalThis[KEY].version === 8) return { ready: true }
+  if (globalThis[KEY] && globalThis[KEY].version === 10) return { ready: true }
 
   const INVISIBLE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u00ad\u034f\u061c\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g
   const SPACING = /[\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000\t]/g
@@ -602,10 +602,20 @@ export function installPageRuntime() {
     const before = scroller.scrollTop
     const room = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
     const amount = Math.max(1, Math.min(5000, Number(payload.amount) || 600))
-    if (payload.direction === 'top') scroller.scrollTop = 0
-    else if (payload.direction === 'bottom') scroller.scrollTop = room
-    else if (payload.direction === 'up') scroller.scrollTop = Math.max(0, before - amount)
-    else scroller.scrollTop = Math.min(room, before + amount)
+    let target = before
+    if (payload.direction === 'top') target = 0
+    else if (payload.direction === 'bottom') target = room
+    else if (payload.direction === 'up') target = Math.max(0, before - amount)
+    else target = Math.min(room, before + amount)
+    // Pages with CSS scroll-behavior:smooth only start an animation on direct
+    // scrollTop assignment; because this function reads the position
+    // synchronously (and capture loops need the requested position now), use
+    // an instant scroll. It falls back to direct assignment in old engines.
+    try {
+      scroller.scrollTo({ top: target, behavior: 'instant' })
+    } catch {
+      scroller.scrollTop = target
+    }
     const after = scroller.scrollTop
     return {
       ok: true,
@@ -623,12 +633,34 @@ export function installPageRuntime() {
     const docs = accessibleDocuments(document)
     let imagesTotal = 0
     let imagesIncomplete = 0
+    let imagesBroken = 0
     let fontsLoaded = true
     let fontsKnown = 0
     for (const doc of docs) {
-      const images = Array.from(doc.images || [])
-      imagesTotal += images.length
-      imagesIncomplete += images.filter(image => !image.complete || image.naturalWidth === 0).length
+      const view = doc.defaultView || window
+      for (const image of Array.from(doc.images || [])) {
+        // Only images that can actually paint in this document's current
+        // viewport should block a capture.  Zero-size placeholders and
+        // broken images (complete but naturalWidth 0) can otherwise keep
+        // capture loops waiting forever; offscreen lazy images are not part
+        // of the current screenshot either.
+        let rect
+        try { rect = image.getBoundingClientRect() } catch { continue }
+        if (!(rect.width > 0 && rect.height > 0)) continue
+        let style
+        try { style = view.getComputedStyle(image) } catch { style = null }
+        if (style && (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse')) continue
+        const viewWidth = Number(view.innerWidth) || 0
+        const viewHeight = Number(view.innerHeight) || 0
+        if (rect.bottom <= 0 || rect.top >= viewHeight || rect.right <= 0 || rect.left >= viewWidth) continue
+        imagesTotal += 1
+        if (image.complete && image.naturalWidth > 0) continue
+        if (image.complete && image.naturalWidth === 0) {
+          imagesBroken += 1
+          continue
+        }
+        imagesIncomplete += 1
+      }
       if (doc.fonts && typeof doc.fonts.status === 'string') {
         fontsKnown += 1
         if (doc.fonts.status !== 'loaded') fontsLoaded = false
@@ -647,6 +679,7 @@ export function installPageRuntime() {
       ready_state: String(document.readyState || ''),
       images_total: imagesTotal,
       images_incomplete: imagesIncomplete,
+      images_broken: imagesBroken,
       fonts_loaded: fontsLoaded,
       fonts_known: fontsKnown,
       frames_read: Math.max(0, docs.length - 1),
@@ -1029,7 +1062,7 @@ export function installPageRuntime() {
   }
 
   globalThis[KEY] = {
-    version: 8,
+    version: 10,
     extractText,
     extractQuestions,
     locateClick,
