@@ -23,7 +23,7 @@ DSH 的通用电脑控制很有价值，但它给模型的是一块很宽的界�
 
 ## 安装（从零开始）
 
-要求：DSH `0.3.0-rc.4`（见 `engines.dsh`）、Node.js 22 或更新版本（DSH 自带运行时可用）、本机已安装 Chromium 内核的 Edge 或 Chrome。当前只在 Windows 桌面实际验证；其他平台尚未验证。
+要求：DSH `0.3.0-rc.4`（见 `engines.dsh`）、Node.js 24 或更新版本（DSH 自带运行时可用；自带测试脚本使用了 Node 24 支持的 `--test-isolation=none`）、本机已安装 Chromium 内核的 Edge 或 Chrome。当前只在 Windows 桌面实际验证；其他平台尚未验证。
 
 1. 获取本仓库源码目录（`git clone` 或下载解压）。源码目录就是完整插件，**不需要 `npm install`、不需要构建**。
 2. 在 DSH 中把该目录作为本地插件包安装。最简单的做法是在对话里对当前助手说：

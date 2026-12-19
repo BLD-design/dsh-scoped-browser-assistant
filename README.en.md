@@ -35,7 +35,7 @@ Seven tools:
 
 ## Install (from source)
 
-Requirements: DSH `0.3.0-rc.4` on the verified path (Windows desktop; Node 22+; Edge/Chrome installed). Other platforms are not yet verified.
+Requirements: DSH `0.3.0-rc.4` on the verified path (Windows desktop; Node 24+; Edge/Chrome installed). Other platforms are not yet verified.
 
 1. Clone or download this directory. No build step and no runtime dependencies are required.
 2. In DSH, install this directory as a local plugin bundle — for example ask the assistant:

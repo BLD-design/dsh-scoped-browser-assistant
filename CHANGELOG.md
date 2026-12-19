@@ -9,7 +9,7 @@ Open-source preparation release.
 ### Added
 
 - MIT `LICENSE`, English README summary, security policy, contributing guide, issue templates, pull request template, CI workflow, `.gitignore`, and `.gitattributes`.
-- Release metadata in `package.json`: public package name `dsh-scoped-browser-assistant`, `engines.dsh` (`^0.3.0-rc.4`), `engines.node` (`>=22`), license, author, keywords, and split test scripts.
+- Release metadata in `package.json`: public package name `dsh-scoped-browser-assistant`, `engines.dsh` (`^0.3.0-rc.4`), `engines.node` (`>=24`, required by the `--test-isolation=none` test scripts), license, author, keywords, and split test scripts. CI runs on Node 24.
 - Repository/homepage/issues metadata and README links now point to <https://github.com/BLD-design/dsh-scoped-browser-assistant>.
 - `allowedWriteRoots` allowlist for screenshot `save_path` and capture `output_dir`. The default is the DSH session working directory plus the plugin state directory; paths outside configured roots return `WRITE_PATH_FORBIDDEN`. Symlink/traversal resolution is covered by tests.
 - Unit test coverage for the write-path guard and integration assertions for rejected output paths.

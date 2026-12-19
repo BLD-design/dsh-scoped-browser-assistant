@@ -6,7 +6,7 @@ Thanks for considering a contribution. This is an experimental DSH host-only plu
 
 Requirements:
 
-- Node.js 22 or newer (the DSH bundled runtime is fine);
+- Node.js 24 or newer (the DSH bundled runtime is fine);
 - DSH `0.3.0-rc.4` for the verified environment (see `engines.dsh`);
 - a Chromium-based browser (Edge or Chrome) that the test process is allowed to launch headlessly.
 
