@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Scoped browser assistant">
+  <defs>
+    <linearGradient id="sbaIconWindow" x1="4" y1="5" x2="31" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4f8fef"/>
+      <stop offset="1" stop-color="#2a5fbe"/>
+    </linearGradient>
+  </defs>
+  <rect x="3.5" y="5.5" width="29" height="25" rx="6.4" fill="url(#sbaIconWindow)"/>
+  <path d="M3.5 11.5h29" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="1"/>
+  <circle cx="8.2" cy="8.6" r=".95" fill="#ffffff" fill-opacity=".82"/>
+  <circle cx="11.4" cy="8.6" r=".95" fill="#ffffff" fill-opacity=".55"/>
+  <circle cx="14.6" cy="8.6" r=".95" fill="#ffffff" fill-opacity=".36"/>
+  <path d="M18 12.3c2.7 1.25 5.25 1.85 7.1 2.05v5.85c0 4.05-2.9 7.2-7.1 9.25-4.2-2.05-7.1-5.2-7.1-9.25v-5.85c1.85-.2 4.4-.8 7.1-2.05Z" fill="#f2fcf9"/>
+  <path d="m14.45 20.5 2.65 2.65 4.65-5.05" fill="none" stroke="#18806e" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

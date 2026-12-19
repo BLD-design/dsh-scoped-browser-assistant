@@ -1,0 +1,66 @@
+{
+  "name": "dsh-scoped-browser-assistant",
+  "version": "0.5.0-alpha.1",
+  "description": "Experimental scoped browser reading and guarded interaction plugin for DeepSeek Harness",
+  "license": "MIT",
+  "author": "Scoped Browser Assistant contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BLD-design/dsh-scoped-browser-assistant.git"
+  },
+  "homepage": "https://github.com/BLD-design/dsh-scoped-browser-assistant#readme",
+  "bugs": {
+    "url": "https://github.com/BLD-design/dsh-scoped-browser-assistant/issues"
+  },
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "src",
+    "locale/*.json",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "RELEASE_CHECKLIST.md",
+    "LICENSE",
+    "tests",
+    "scripts",
+    "tools"
+  ],
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test:unit": "node --test --test-isolation=none tests/unit.test.mjs",
+    "test:integration": "node --test --test-isolation=none tests/integration.test.mjs",
+    "test": "node --test --test-isolation=none tests/unit.test.mjs tests/integration.test.mjs",
+    "verify": "npm run check && npm test"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": "^0.3.0-rc.4"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "browser",
+    "browser-automation",
+    "cdp",
+    "safety",
+    "accessibility"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

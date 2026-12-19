@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest a scoped capability or safety improvement
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: Describe the user workflow and current limitation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Scope, privacy, and safety impact
+      description: Say whether the change touches scope, approvals, click classification, hard blocks, or file writes.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Please keep the project boundary in mind
+      options:
+        - label: This request does not require submitting exams/quizzes, handling passwords/payment credentials, or bypassing browser security.
+          required: true

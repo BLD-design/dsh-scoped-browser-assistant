@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Release archives and local captures
+*.zip
+*.tgz
+.sba-*/
+.sba-*
+.dshw-usage.json
+
+# Logs, runtime artifacts and editor/OS noise
+*.log
+*.err
+*.tmp
+runtime.json
+browser-profile/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key

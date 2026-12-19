@@ -1,0 +1,57 @@
+name: Bug report
+description: Report a reproducible plugin bug
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. **Do not include** real passwords, OTP codes, cookies, tokens, payment details, private screenshots, or private account data. Use synthetic pages or the local fixture and redact logs.
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+      placeholder: "0.5.0-alpha.1"
+    validations:
+      required: true
+  - type: input
+    id: dsh
+    attributes:
+      label: DSH version
+      placeholder: "0.3.0-rc.4"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS and browser
+      placeholder: "Windows 11, Edge 159"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal reproduction steps
+      description: Prefer a synthetic page or local fixture.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and sanitized output
+      description: Error codes, tool names, and redacted results are useful.
+    validations:
+      required: true
+  - type: checkboxes
+    id: redaction
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed credentials, cookies, tokens, personal data, and private screenshots from this report.
+          required: true
