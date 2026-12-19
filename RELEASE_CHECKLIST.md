@@ -24,7 +24,7 @@ This file is for the maintainer before making the repository public. It is not p
 
 - [ ] Tag `v0.5.0-alpha.1` and mark it **pre-release**.
 - [ ] Include the source archive from the repository; if you attach a built zip, mention it is a snapshot and does not auto-update.
-- [ ] Pin the verified environment in the release notes: DSH `0.3.0-rc.4`, Windows, Edge 159; attach mode and other platforms unverified.
+- [ ] Pin the verified environment in the release notes: DSH `0.3.0-rc.4`, Windows, Edge 159 + Chrome 159 (Chrome: 21/21 integration and real-site read/scroll/crop); attach mode and other platforms unverified.
 - [ ] State clearly: experimental alpha, heuristic guardrails, not a sandbox, no guaranteed answer correctness, not for payments/credentials/exam submission.
 - [ ] Mention screenshots can send visible page content to the configured model provider and are saved locally until deleted.
 - [ ] Do not include private screenshots, question banks, account names, cookies, tokens, or any `.sba-*` temp files in release assets.

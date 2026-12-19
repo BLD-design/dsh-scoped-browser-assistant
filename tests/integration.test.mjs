@@ -48,7 +48,7 @@ async function batchState(controller, tabId) {
   return JSON.parse(result.result.value)
 }
 
-test('headless managed Edge: reading, Unicode, pagination, interactions and safety boundaries', { timeout: 180000 }, async t => {
+test('headless managed Chromium: reading, Unicode, pagination, interactions and safety boundaries', { timeout: 180000 }, async t => {
   const servers = await startFixtureServers()
   const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'dsh-sba-integration-'))
   let approvalOutcome = 'rejected'
@@ -766,7 +766,12 @@ test('headless managed Edge: reading, Unicode, pagination, interactions and safe
 
     await t.test('browser process is a dedicated headless managed profile', async () => {
       const version = await controller.manager.getVersion()
-      assert.match(version.product || version.Browser || '', /(Edg|Chrome|Chromium)/i)
+      const product = String(version.product || version.Browser || '')
+      assert.match(product, /(Edg|Chrome|Chromium)/i)
+      if (/google[\\/]chrome/i.test(process.env.DSH_SCOPED_BROWSER_PATH || '')) {
+        assert.match(product, /Chrome\//i, `DSH_SCOPED_BROWSER_PATH requested Chrome but connected product was ${product}`)
+      }
+      console.log(`  selected browser product: ${product}`)
       assert.equal(controller.manager.managed, true)
       assert.equal(controller.manager.headless, true)
       assert.equal(controller.manager.profileDir, path.join(tempRoot, 'profile'))

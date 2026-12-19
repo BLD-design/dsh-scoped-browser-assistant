@@ -14,6 +14,7 @@ First non-Chaoxing real-site smoke test; two long-page reliability fixes.
 ### Added
 
 - Real-site smoke-test record: [docs/SMOKE_TEST_2026-12-19.md](docs/SMOKE_TEST_2026-12-19.md), covering BWiki Dark Souls wiki, GitHub `BLD-design/hr-trust-guard`, Python docs and MDN.
+- Cross-browser verification after the user installed Chrome: full 21-case integration suite passed again with the connected product logged as `Chrome/159.0.8154.113`, plus a live headless-Chrome check on the Python tutorial (16367 chars/5 pages, scroll, 600×350 crop).
 - Regression coverage: the integration capture test injects a broken zero-size image before capture; the scroll test enables `scroll-behavior:smooth`.
 
 ## 0.5.0-alpha.1 — 2026-12-19

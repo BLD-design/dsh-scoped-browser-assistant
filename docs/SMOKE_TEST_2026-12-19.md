@@ -1,6 +1,6 @@
 # Real-site smoke test — 2026-12-19
 
-First non-Chaoxing smoke test of `scoped-browser-assistant` (`0.5.0-alpha.2`) on Windows 11, DSH `0.3.0-rc.4`, managed Edge 159. All pages were public and read-only; no login, payment, or form submission (except Python docs' ordinary GET search).
+First non-Chaoxing smoke test of `scoped-browser-assistant` (`0.5.0-alpha.2`) on Windows 11, DSH `0.3.0-rc.4`, managed Edge 159, plus a cross-browser pass on Chrome 159. All pages were public and read-only; no login, payment, or form submission (except Python docs' ordinary GET search).
 
 ## Targets
 
@@ -53,6 +53,14 @@ First non-Chaoxing smoke test of `scoped-browser-assistant` (`0.5.0-alpha.2`) on
 - Four tabs across four authorized origins were listed by `scoped_browser_tabs`.
 - `scoped_browser_act switch_tab` to the GitHub tab succeeded and reported it as current.
 
+### Google Chrome 159 — cross-browser verification
+
+- Installed browser: `C:\Program Files\Google\Chrome\Application\chrome.exe`, version `159.0.8154.113`.
+- The full 21-case real-browser integration suite was run against Chrome by setting `DSH_SCOPED_BROWSER_PATH` for the test process. Result: **21/21 passed**; the connected product was logged as `Chrome/159.0.8154.113` (not Edge).
+- Real-site check on Chrome (headless managed profile via `BrowserController`): opened the Python tutorial, extracted 16367 chars / 5 pages; `scroll` down 600 → `scroll_top=600`, `scroll_height=9510`; `captureView` crop `{x:20,y:20,width:600,height:350}` returned a non-blank 600×350 PNG (12641 bytes, text/code visible).
+- Chrome's test headless viewport was 764×485; an oversized initial crop (`1000×600`) correctly returned `CROP_OUT_OF_BOUNDS` and all checks stayed in the scoped origin.
+- Edge-specific earlier sections above were not repeated on Chrome because the 21-case suite covers those capabilities and all passed.
+
 ## Findings fixed during the smoke test
 
 1. **Capture blocked by zero-size/broken images.** `captureState` counted all `<img>` elements, including offscreen lazy images and zero-size broken placeholders. `waitForReady` now counts only images that intersect the current document viewport and have non-zero size; broken images (`complete` but `naturalWidth === 0`) are reported separately as `images_broken` and do not block. Runtime version bumped to 10.
@@ -63,4 +71,4 @@ Regression coverage: the existing real-Edge integration suite now injects a brok
 ## Not yet covered in real sites
 
 - `zh.wikipedia.org` (and other Wikipedia/Wikimedia hosts) timed out from this network. The accessible BWiki Dark Souls wiki was used first as a fallback; after the user clarified, the intended HuijiWiki target above was tested successfully.
-- Real-site same-origin iframe, tab-level grants, attach mode, Chrome/macOS/Linux, login/SSO, CAPTCHA, PDFs, closed shadow DOM, cross-origin iframes, and download/upload flows.
+- Real-site same-origin iframe, attach mode, macOS/Linux, login/SSO, CAPTCHA, PDFs, closed shadow DOM, cross-origin iframes, and download/upload flows. (Chrome 159 is covered by the integration suite and a real-site read/scroll/crop check above.)

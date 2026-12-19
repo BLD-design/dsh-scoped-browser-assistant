@@ -4,7 +4,7 @@
 
 > **状态：实验性 alpha 预发布（`0.5.0-alpha.2`）。** 尚未经过独立安全审计，**不是浏览器沙箱，也不保证识别所有高风险控件**。不要用它处理支付、密码/凭据、考试提交或其他高风险流程。请先阅读[已知限制](#已知限制)与 [SECURITY.md](SECURITY.md)。
 >
-> 当前版本 `dsh-scoped-browser-assistant@0.5.0-alpha.2`，在 DSH `0.3.0-rc.4`（Windows + Edge 159）的桌面 profile 中开发并验证。Host-only，无第三方运行时依赖，不需要构建客户端界面。英文摘要见 [README.en.md](README.en.md)。
+> 当前版本 `dsh-scoped-browser-assistant@0.5.0-alpha.2`，在 DSH `0.3.0-rc.4`（Windows + Edge 159 / Chrome 159）的桌面 profile 中开发并验证。Host-only，无第三方运行时依赖，不需要构建客户端界面。英文摘要见 [README.en.md](README.en.md)。
 >
 > 仓库：<https://github.com/BLD-design/dsh-scoped-browser-assistant> · 问题与建议：<https://github.com/BLD-design/dsh-scoped-browser-assistant/issues> · 安全问题请走私密渠道，见 [SECURITY.md](SECURITY.md)。
 
@@ -180,7 +180,7 @@ DSH 的通用电脑控制很有价值，但它给模型的是一块很宽的界�
 | `baselineOrigins` | `[]` | 部署者/用户预先批准的精确来源数组。建议日常保持空数组，由会话内的人工授权决定。 |
 | `allowedWriteRoots` | `[]`（自动：当前会话工作目录 + `workingDirectory.defaultDirectory` + 进程 `cwd` + `stateDir`） | 允许写入截图与捕获文件的目录绝对路径数组。不写时每次调用会根据当前 DSH `Session` 的工作目录动态加入（通过 `sessions.get(agentId)` 与 `workingDirectory.get(session)`），保留默认兼容。一旦显式配置就只使用配置的目录（可收紧到工作区子目录；根目录和无效项会被忽略）。该检查是防越界路径的护栏，不是操作系统沙箱。 |
 | `endpoint` | 环境变量 `DSH_SCOPED_BROWSER_ENDPOINT` 或空 | 非空时进入 **attach 模式**：只连接已有的 Chromium 远程调试 HTTP 端点（只接受回环地址，如 `http://127.0.0.1:9222`），不启动托管浏览器。Chromium 136+ 默认配置目录不允许远程调试，需要用户用独立的 `--user-data-dir` 启动。此模式本次未在真实环境实测。 |
-| `browserPath` | 自动探测 | Edge/Chrome 可执行文件；也可用环境变量 `DSH_SCOPED_BROWSER_PATH`。 |
+| `browserPath` | 自动探测 | Edge/Chrome 可执行文件；也可用环境变量 `DSH_SCOPED_BROWSER_PATH`。2026-12-19 已在 Edge 159 与 Chrome 159 上验证（Chrome 跑通全部 21 项集成测试及一次真实站点读取/滚动/裁剪）。 |
 | `stateDir` | `$DSH_HOME/scoped-browser-assistant` | 托管模式保存 `runtime.json` 的目录。 |
 | `profileDir` | `<stateDir>/browser-profile` | 托管浏览器的独立用户配置目录。 |
 | `headless` | `false` | 仅测试/无界面环境使用；`true` 启动无头浏览器。 |

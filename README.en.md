@@ -69,7 +69,7 @@ The integration suite needs a normal desktop/DSH host process that may launch a 
 
 ## Project status and limitations
 
-- Verified mainly on Windows 11, DSH `0.3.0-rc.4`, Edge `159`, with local fixtures plus real public course/quiz pages.
+- Verified on Windows 11 + DSH `0.3.0-rc.4` with **Edge 159** (real-site smoke plus local fixtures) and **Chrome 159** (21/21 real-browser integration suite plus a real-site read/scroll/crop check).
 - `endpoint` attach mode and non-Windows platforms are unverified.
 - DOM heuristics may block benign pages (fail-closed) or miss disguised controls; they are not a formal security boundary.
 - Quiz-answer correctness is not guaranteed; the plugin is not a solver. Site-specific Vue quiz selectors are enabled only on `*.chaoxing.com`.
